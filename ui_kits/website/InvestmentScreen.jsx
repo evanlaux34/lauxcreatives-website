@@ -65,6 +65,33 @@ const PACKAGES = [
   },
 ];
 
+const SESSION_PACKAGES = [
+  {
+    name: 'Portraits',
+    kind: 'Session',
+    sub: '1 hour session',
+    price: '$375',
+    featured: false,
+    includes: [
+      'One location',
+      'Lifestyle & documentary style',
+      'Online gallery within 2 weeks',
+    ],
+  },
+  {
+    name: 'Family',
+    kind: 'Session',
+    sub: '1 hour session',
+    price: '$375',
+    featured: false,
+    includes: [
+      'One location',
+      'Lifestyle & documentary style',
+      'Online gallery within 2 weeks',
+    ],
+  },
+];
+
 function PackageCard({ pkg, onNav, gridStyle }) {
   const f = pkg.featured;
   const pAccent = f ? '#F2EAD4' : 'var(--lc-accent)';
@@ -81,7 +108,7 @@ function PackageCard({ pkg, onNav, gridStyle }) {
       <div style={{
         fontFamily: 'var(--font-label)', fontSize: '10.5px', letterSpacing: '0.24em',
         textTransform: 'uppercase', color: f ? pAccent : 'var(--lc-ink-muted)',
-      }}>Collection</div>
+      }}>{pkg.kind || 'Collection'}</div>
       <div style={{
         fontFamily: 'var(--font-display)', fontSize: '24px', lineHeight: 1.05,
         whiteSpace: 'normal', letterSpacing: '-0.01em', marginTop: '14px',
@@ -90,7 +117,7 @@ function PackageCard({ pkg, onNav, gridStyle }) {
       <div style={{
         fontFamily: 'var(--font-label)', fontSize: '11px', letterSpacing: '0.2em',
         textTransform: 'uppercase', color: f ? 'rgba(242,234,212,0.7)' : 'var(--lc-ink-muted)', marginTop: '4px',
-      }}>{pkg.coverage} coverage</div>
+      }}>{pkg.sub || `${pkg.coverage} coverage`}</div>
 
       <div style={{ height: '1px', background: f ? 'rgba(242,234,212,0.2)' : 'var(--lc-line)', margin: '16px 0' }}></div>
 
@@ -156,6 +183,22 @@ function InvestmentScreen({ onNav }) {
         <p style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '17px', color: 'var(--lc-ink-muted)', textAlign: 'center', margin: '40px auto 0', maxWidth: '620px', textWrap: 'pretty' }}>
           Custom collections, elopements, and travel are always welcome — tell us about your day and we'll tailor something to fit.
         </p>
+      </section>
+
+      <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '8px 22px 64px' : '12px 48px 96px' }}>
+        <div style={{ textAlign: 'center', marginBottom: isMobile ? '28px' : '36px' }}>
+          <Eyebrow tone="accent" style={{ marginBottom: '16px' }}>Also Offered</Eyebrow>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '34px' : isTablet ? '42px' : '48px', lineHeight: 1, color: 'var(--lc-ink)' }}>Portraits &amp; Family</div>
+          <p style={{ fontFamily: 'var(--font-editorial)', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.62, color: 'var(--lc-ink-soft)', margin: '18px auto 0', maxWidth: '560px', textWrap: 'pretty' }}>
+            Hour-long sessions for the people and milestones worth remembering — relaxed, unhurried, and always your story.
+          </p>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', justifyContent: 'center', alignItems: 'stretch' }}>
+          {SESSION_PACKAGES.map((p) => (
+            <PackageCard key={p.name} pkg={p} onNav={onNav}
+              gridStyle={{ width: isMobile ? '100%' : '320px', maxWidth: '360px' }} />
+          ))}
+        </div>
       </section>
     </div>
   );
