@@ -72,6 +72,7 @@ function PackageCard({ pkg, onNav }) {
   return (
     <div style={{
       display: 'flex', flexDirection: 'column',
+      flex: isMobile ? '1 1 100%' : '1 1 300px', maxWidth: isMobile ? 'none' : '340px',
       background: f ? 'var(--surface-dark)' : 'var(--surface-card)',
       color: f ? 'var(--lc-paper-text)' : 'var(--lc-ink)',
       border: '1px solid ' + (f ? 'var(--surface-dark)' : 'var(--lc-line-soft)'),
@@ -130,7 +131,6 @@ function PackageCard({ pkg, onNav }) {
 
 function InvestmentScreen({ onNav }) {
   const { isMobile, isTablet } = window.useViewport();
-  const cols = isMobile ? '1fr' : isTablet ? 'repeat(2,1fr)' : 'repeat(5,1fr)';
   return (
     <div style={{ background: 'var(--surface-page)' }}>
       <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '56px 22px 24px' : '72px 48px 28px', textAlign: 'center' }}>
@@ -143,7 +143,7 @@ function InvestmentScreen({ onNav }) {
       </section>
 
       <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '24px 22px 56px' : '24px 48px 84px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: cols, gap: '18px', alignItems: 'stretch' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', justifyContent: 'center', alignItems: 'stretch' }}>
           {PACKAGES.map((p) => <PackageCard key={p.name} pkg={p} onNav={onNav} />)}
         </div>
         <p style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '17px', color: 'var(--lc-ink-muted)', textAlign: 'center', margin: '40px auto 0', maxWidth: '620px', textWrap: 'pretty' }}>
