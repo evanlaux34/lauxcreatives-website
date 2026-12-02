@@ -52,6 +52,17 @@ const PACKAGES = [
       'Wide-angle video of the ceremony within 6 weeks',
     ],
   },
+  {
+    name: 'The Fifth Package',
+    coverage: '8 hours',
+    price: '$3,000',
+    featured: false,
+    includes: [
+      'Videography only',
+      'Documentary-style film',
+      '30–40 second reel within 1 week',
+    ],
+  },
 ];
 
 function PackageCard({ pkg, onNav }) {
@@ -73,7 +84,7 @@ function PackageCard({ pkg, onNav }) {
       }}>Collection</div>
       <div style={{
         fontFamily: 'var(--font-display)', fontSize: '24px', lineHeight: 1.05,
-        whiteSpace: isMobile ? 'normal' : 'nowrap', letterSpacing: '-0.01em', marginTop: '14px',
+        whiteSpace: 'normal', letterSpacing: '-0.01em', marginTop: '14px',
         color: f ? 'var(--lc-paper-text)' : 'var(--lc-ink)',
       }}>{pkg.name}</div>
       <div style={{
@@ -119,7 +130,7 @@ function PackageCard({ pkg, onNav }) {
 
 function InvestmentScreen({ onNav }) {
   const { isMobile, isTablet } = window.useViewport();
-  const cols = isMobile ? '1fr' : isTablet ? 'repeat(2,1fr)' : 'repeat(4,1fr)';
+  const cols = isMobile ? '1fr' : isTablet ? 'repeat(2,1fr)' : 'repeat(5,1fr)';
   return (
     <div style={{ background: 'var(--surface-page)' }}>
       <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '56px 22px 24px' : '72px 48px 28px', textAlign: 'center' }}>
