@@ -65,27 +65,29 @@ const PACKAGES = [
   },
 ];
 
+const SESSION_INCLUDES = [
+  'One location',
+  'Lifestyle & documentary style',
+  'Online gallery within 2 weeks',
+];
+const PORTRAIT_INCLUDES = [
+  'One location',
+  'Lifestyle & documentary style',
+  'Online gallery within 2–3 weeks',
+];
 const SESSION_PACKAGES = [
+  { name: 'Portraits', kind: 'Session', sub: '1 hour session', price: '$375', featured: false, includes: PORTRAIT_INCLUDES },
+  { name: 'Family', kind: 'Session', sub: '1 hour session', price: '$375', featured: false, includes: PORTRAIT_INCLUDES },
+  { name: 'Engagements', kind: 'Session', sub: '1 hour session', price: '$375', featured: false, includes: SESSION_INCLUDES },
+  { name: 'Maternity', kind: 'Session', sub: '1 hour session', price: '$375', featured: false, includes: SESSION_INCLUDES },
   {
-    name: 'Portraits',
-    kind: 'Session',
-    sub: '1 hour session',
-    price: '$375',
+    name: 'Courthouse & Micro Weddings',
+    kind: 'Wedding',
+    sub: 'Up to 2 hours of coverage',
+    price: '$400',
     featured: false,
     includes: [
-      'One location',
-      'Lifestyle & documentary style',
-      'Online gallery within 2 weeks',
-    ],
-  },
-  {
-    name: 'Family',
-    kind: 'Session',
-    sub: '1 hour session',
-    price: '$375',
-    featured: false,
-    includes: [
-      'One location',
+      'Ceremony + portraits',
       'Lifestyle & documentary style',
       'Online gallery within 2 weeks',
     ],
@@ -188,15 +190,20 @@ function InvestmentScreen({ onNav }) {
       <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '8px 22px 64px' : '12px 48px 96px' }}>
         <div style={{ textAlign: 'center', marginBottom: isMobile ? '28px' : '36px' }}>
           <Eyebrow tone="accent" style={{ marginBottom: '16px' }}>Also Offered</Eyebrow>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '34px' : isTablet ? '42px' : '48px', lineHeight: 1, color: 'var(--lc-ink)' }}>Portraits &amp; Family</div>
-          <p style={{ fontFamily: 'var(--font-editorial)', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.62, color: 'var(--lc-ink-soft)', margin: '18px auto 0', maxWidth: '560px', textWrap: 'pretty' }}>
-            Hour-long sessions for the people and milestones worth remembering — relaxed, unhurried, and always your story.
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '34px' : isTablet ? '42px' : '48px', lineHeight: 1, color: 'var(--lc-ink)' }}>Sessions &amp; Small Weddings</div>
+          <p style={{ fontFamily: 'var(--font-editorial)', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.62, color: 'var(--lc-ink-soft)', margin: '18px auto 0', maxWidth: '580px', textWrap: 'pretty' }}>
+            Hour-long portrait, family, engagement, and maternity sessions — plus intimate courthouse and micro-wedding coverage.
           </p>
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', justifyContent: 'center', alignItems: 'stretch' }}>
-          {SESSION_PACKAGES.map((p) => (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2,1fr)' : 'repeat(6,1fr)',
+          gridAutoRows: isMobile ? 'auto' : '1fr',
+          gap: '18px', alignItems: 'stretch',
+        }}>
+          {SESSION_PACKAGES.map((p, i) => (
             <PackageCard key={p.name} pkg={p} onNav={onNav}
-              gridStyle={{ width: isMobile ? '100%' : '320px', maxWidth: '360px' }} />
+              gridStyle={(!isMobile && !isTablet) ? { gridColumn: `${[1, 3, 5, 2, 4][i]} / span 2` } : null} />
           ))}
         </div>
       </section>
