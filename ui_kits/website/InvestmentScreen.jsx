@@ -59,20 +59,19 @@ const PACKAGES = [
     featured: false,
     includes: [
       'Videography only',
-      'Documentary-style film',
+      'Documentary-style video within 6 weeks',
       '30–40 second reel within 1 week',
     ],
   },
 ];
 
-function PackageCard({ pkg, onNav }) {
+function PackageCard({ pkg, onNav, gridStyle }) {
   const f = pkg.featured;
   const pAccent = f ? '#F2EAD4' : 'var(--lc-accent)';
   const { isMobile } = window.useViewport();
   return (
     <div style={{
-      display: 'flex', flexDirection: 'column',
-      flex: isMobile ? '1 1 100%' : '1 1 300px', maxWidth: isMobile ? 'none' : '340px',
+      display: 'flex', flexDirection: 'column', ...(gridStyle || {}),
       background: f ? 'var(--surface-dark)' : 'var(--surface-card)',
       color: f ? 'var(--lc-paper-text)' : 'var(--lc-ink)',
       border: '1px solid ' + (f ? 'var(--surface-dark)' : 'var(--lc-line-soft)'),
@@ -143,8 +142,16 @@ function InvestmentScreen({ onNav }) {
       </section>
 
       <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '24px 22px 56px' : '24px 48px 84px' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', justifyContent: 'center', alignItems: 'stretch' }}>
-          {PACKAGES.map((p) => <PackageCard key={p.name} pkg={p} onNav={onNav} />)}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2,1fr)' : 'repeat(6,1fr)',
+          gridAutoRows: isMobile ? 'auto' : '1fr',
+          gap: '18px', alignItems: 'stretch',
+        }}>
+          {PACKAGES.map((p, i) => (
+            <PackageCard key={p.name} pkg={p} onNav={onNav}
+              gridStyle={(!isMobile && !isTablet) ? { gridColumn: `${[1, 3, 5, 2, 4][i]} / span 2` } : null} />
+          ))}
         </div>
         <p style={{ fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '17px', color: 'var(--lc-ink-muted)', textAlign: 'center', margin: '40px auto 0', maxWidth: '620px', textWrap: 'pretty' }}>
           Custom collections, elopements, and travel are always welcome — tell us about your day and we'll tailor something to fit.
