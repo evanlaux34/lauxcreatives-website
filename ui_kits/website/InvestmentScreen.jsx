@@ -76,7 +76,7 @@ function PackageCard({ pkg, onNav, gridStyle }) {
       color: f ? 'var(--lc-paper-text)' : 'var(--lc-ink)',
       border: '1px solid ' + (f ? 'var(--surface-dark)' : 'var(--lc-line-soft)'),
       boxShadow: 'var(--shadow-card)',
-      padding: '32px 28px',
+      padding: '26px 28px',
     }}>
       <div style={{
         fontFamily: 'var(--font-label)', fontSize: '10.5px', letterSpacing: '0.24em',
@@ -92,9 +92,9 @@ function PackageCard({ pkg, onNav, gridStyle }) {
         textTransform: 'uppercase', color: f ? 'rgba(242,234,212,0.7)' : 'var(--lc-ink-muted)', marginTop: '4px',
       }}>{pkg.coverage} coverage</div>
 
-      <div style={{ height: '1px', background: f ? 'rgba(242,234,212,0.2)' : 'var(--lc-line)', margin: '20px 0' }}></div>
+      <div style={{ height: '1px', background: f ? 'rgba(242,234,212,0.2)' : 'var(--lc-line)', margin: '16px 0' }}></div>
 
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '11px', flex: 1 }}>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '9px', flex: 1 }}>
         {pkg.includes.map((t) => (
           <li key={t} style={{
             fontFamily: 'var(--font-editorial)', fontSize: '16.5px', lineHeight: 1.5,
@@ -106,7 +106,7 @@ function PackageCard({ pkg, onNav, gridStyle }) {
         ))}
       </ul>
 
-      <div style={{ height: '1px', background: f ? 'rgba(242,234,212,0.2)' : 'var(--lc-line)', margin: '20px 0' }}></div>
+      <div style={{ height: '1px', background: f ? 'rgba(242,234,212,0.2)' : 'var(--lc-line)', margin: '16px 0' }}></div>
 
       <div style={{
         fontFamily: 'var(--font-label)', fontSize: '10px', letterSpacing: '0.24em',
@@ -118,7 +118,7 @@ function PackageCard({ pkg, onNav, gridStyle }) {
       }}>{pkg.price}</div>
 
       <div onClick={() => onNav('Contact')} style={{
-        marginTop: '22px', fontFamily: 'var(--font-label)', fontSize: '11px', letterSpacing: '0.2em',
+        marginTop: '18px', fontFamily: 'var(--font-label)', fontSize: '11px', letterSpacing: '0.2em',
         textTransform: 'uppercase', textAlign: 'center', cursor: 'pointer', padding: '13px',
         border: '1px solid ' + (f ? 'rgba(242,234,212,0.45)' : 'var(--lc-ink-muted)'),
         background: f ? pAccent : 'transparent',
