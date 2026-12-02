@@ -54,7 +54,7 @@ const PACKAGES = [
   },
   {
     name: 'The Fifth Package',
-    coverage: '8 hours',
+    coverage: '6–8 hours',
     price: '$3,000',
     featured: false,
     includes: [
