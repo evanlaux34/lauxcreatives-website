@@ -80,19 +80,20 @@ const SESSION_PACKAGES = [
   { name: 'Family', kind: 'Session', sub: '1 hour session', price: '$375', featured: false, includes: PORTRAIT_INCLUDES },
   { name: 'Engagements', kind: 'Session', sub: '1 hour session', price: '$375', featured: false, includes: SESSION_INCLUDES },
   { name: 'Maternity', kind: 'Session', sub: '1 hour session', price: '$375', featured: false, includes: SESSION_INCLUDES },
-  {
-    name: 'Courthouse & Micro Weddings',
-    kind: 'Wedding',
-    sub: 'Up to 2 hours of coverage',
-    price: '$400',
-    featured: false,
-    includes: [
-      'Ceremony + portraits',
-      'Lifestyle & documentary style',
-      'Online gallery within 2 weeks',
-    ],
-  },
 ];
+
+const COURTHOUSE = {
+  name: 'Courthouse & Micro Weddings',
+  kind: 'Wedding',
+  sub: 'Up to 2 hours of coverage',
+  price: '$450',
+  featured: true,
+  includes: [
+    'Ceremony + portraits',
+    'Lifestyle & documentary style',
+    'Online gallery within 2 weeks',
+  ],
+};
 
 function PackageCard({ pkg, onNav, gridStyle }) {
   const f = pkg.featured;
@@ -187,24 +188,26 @@ function InvestmentScreen({ onNav }) {
         </p>
       </section>
 
-      <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '8px 22px 64px' : '12px 48px 96px' }}>
-        <div style={{ textAlign: 'center', marginBottom: isMobile ? '28px' : '36px' }}>
-          <Eyebrow tone="accent" style={{ marginBottom: '16px' }}>Also Offered</Eyebrow>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '34px' : isTablet ? '42px' : '48px', lineHeight: 1, color: 'var(--lc-ink)' }}>Sessions &amp; Small Weddings</div>
-          <p style={{ fontFamily: 'var(--font-editorial)', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.62, color: 'var(--lc-ink-soft)', margin: '18px auto 0', maxWidth: '580px', textWrap: 'pretty' }}>
-            Hour-long portrait, family, engagement, and maternity sessions — plus intimate courthouse and micro-wedding coverage.
-          </p>
-        </div>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2,1fr)' : 'repeat(6,1fr)',
-          gridAutoRows: isMobile ? 'auto' : '1fr',
-          gap: '18px', alignItems: 'stretch',
-        }}>
-          {SESSION_PACKAGES.map((p, i) => (
-            <PackageCard key={p.name} pkg={p} onNav={onNav}
-              gridStyle={(!isMobile && !isTablet) ? { gridColumn: `${[1, 3, 5, 2, 4][i]} / span 2` } : null} />
+      <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '8px 22px 72px' : '12px 48px 104px', textAlign: 'center' }}>
+        <Eyebrow tone="accent" style={{ marginBottom: '16px' }}>Also Offered</Eyebrow>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '32px' : isTablet ? '40px' : '46px', lineHeight: 1.02, color: 'var(--lc-ink)' }}>Sessions &amp; Small Weddings</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: isMobile ? '6px 14px' : '8px 22px', maxWidth: '880px', margin: isMobile ? '24px auto 0' : '30px auto 0' }}>
+          {[...SESSION_PACKAGES.map((p) => p.name), COURTHOUSE.name].map((n, i) => (
+            <React.Fragment key={n}>
+              {i > 0 && <span style={{ color: 'var(--lc-accent)', fontSize: '12px', opacity: 0.75 }}>·</span>}
+              <span style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '19px' : '22px', color: 'var(--lc-ink)' }}>{n}</span>
+            </React.Fragment>
           ))}
+        </div>
+        <p style={{ fontFamily: 'var(--font-editorial)', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.6, color: 'var(--lc-ink-soft)', margin: '22px auto 0', maxWidth: '520px', textWrap: 'pretty' }}>
+          Sessions start around $350. <em style={{ fontStyle: 'italic', color: 'var(--lc-ink)' }}>Reach out and we'll put something together.</em>
+        </p>
+        <div style={{ marginTop: isMobile ? '26px' : '32px' }}>
+          <div onClick={() => onNav('Contact')} style={{
+            display: 'inline-block', cursor: 'pointer',
+            fontFamily: 'var(--font-label)', fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase',
+            padding: '13px 34px', border: '1px solid var(--lc-ink-muted)', color: 'var(--lc-ink)',
+          }}>Inquire</div>
         </div>
       </section>
     </div>
