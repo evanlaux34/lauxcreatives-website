@@ -6,7 +6,7 @@ function AboutScreen() {
 
   return (
     <div style={{ background: 'var(--surface-page)' }}>
-      <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '56px 22px' : '84px 48px', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 0.85fr', gap: isMobile ? '36px' : '56px', alignItems: 'center' }}>
+      <section style={{ maxWidth: '1180px', margin: '0 auto', padding: isMobile ? '56px 22px' : '84px 48px', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1.1fr', gap: isMobile ? '36px' : '56px', alignItems: 'center' }}>
         <div>
           <Eyebrow tone="accent" style={{ marginBottom: '20px' }}>Our Story</Eyebrow>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '36px' : isTablet ? '48px' : '58px', lineHeight: 1.0, color: 'var(--lc-ink)' }}>Storytellers at heart.</div>
@@ -18,9 +18,9 @@ function AboutScreen() {
           </p>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '32px' : '40px', color: 'var(--lc-accent)', marginTop: '24px' }}>Evan &amp; Alexis</div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', alignItems: 'start' }}>
-          <PhotoCard src="/assets/photos/evan.jpg" tone="bw" caption="Evan" fig="Fig. 01" height={isMobile ? 260 : 360} />
-          <PhotoCard src="/assets/photos/alexis.jpg" tone="bw" caption="Alexis" fig="Fig. 02" height={isMobile ? 260 : 360} />
+        <div className="lc-square" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', alignItems: 'start' }}>
+          <PhotoCard src="/assets/photos/evan.jpg" tone="bw" caption="Evan" fig="Fig. 01" height="auto" />
+          <PhotoCard src="/assets/photos/alexis.jpg" tone="bw" caption="Alexis" fig="Fig. 02" height="auto" />
         </div>
       </section>
 

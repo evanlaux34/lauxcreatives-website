@@ -11,6 +11,95 @@ const HERO_SLIDES = [
   '/assets/photos/hero-web/IMG_6926-3.jpg',
 ];
 
+// Film strip under the hero (each frame opens the portfolio)
+const STRIP = [
+  '/assets/photos/weddings/DSCF2296.jpg',
+  '/assets/photos/engagements/IMG_0374.jpg',
+  '/assets/photos/weddings/IMG_5623.jpg',
+  '/assets/photos/engagements/IMG_0861.jpg',
+  '/assets/photos/weddings/IMG_4456.jpg',
+  '/assets/photos/family/IMG_9244.jpg',
+  '/assets/photos/weddings/IMG_5189.jpg',
+];
+const MARKS = ['LAUX 400', '\u25B8 12', '12A', 'LAUX 400', '\u25B8 13', '13A', 'LAUX 400', '\u25B8 14', '14A', 'LAUX 400', '\u25B8 15', '15A'];
+// Edge numbers repeated so the sliding rows loop without a gap
+const EDGE = MARKS.concat(MARKS, MARKS, MARKS);
+const HOLES = Array.from({ length: 120 }, (_, i) => i);
+// Landscape portfolio photos that rotate into the strip
+const POOL = [
+  '/assets/photos/weddings/DSCF2296.jpg',
+  '/assets/photos/weddings/DSCF2359.jpg',
+  '/assets/photos/weddings/DSCF8811.jpg',
+  '/assets/photos/weddings/DSCF9235.jpg',
+  '/assets/photos/weddings/DSCF9568.jpg',
+  '/assets/photos/weddings/DSCF9578-2.jpg',
+  '/assets/photos/weddings/IMG_0092.jpg',
+  '/assets/photos/weddings/IMG_4456.jpg',
+  '/assets/photos/weddings/IMG_4949.jpg',
+  '/assets/photos/weddings/IMG_5189.jpg',
+  '/assets/photos/weddings/IMG_5504-2.jpg',
+  '/assets/photos/weddings/IMG_5532-Edit.jpg',
+  '/assets/photos/weddings/IMG_5623.jpg',
+  '/assets/photos/weddings/IMG_7770.jpg',
+  '/assets/photos/weddings/IMG_8256.jpg',
+  '/assets/photos/weddings/IMG_8504.jpg',
+  '/assets/photos/weddings/IMG_8868.jpg',
+  '/assets/photos/weddings/IMG_8979.jpg',
+  '/assets/photos/weddings/IMG_9029.jpg',
+  '/assets/photos/weddings/IMG_9204.jpg',
+  '/assets/photos/weddings/IMG_9649-2.jpg',
+  '/assets/photos/weddings/IMG_9828.jpg',
+  '/assets/photos/weddings/IMG_9975.jpg',
+  '/assets/photos/engagements/IMG_0002.jpg',
+  '/assets/photos/engagements/IMG_0374.jpg',
+  '/assets/photos/engagements/IMG_0392.jpg',
+  '/assets/photos/engagements/IMG_0434.jpg',
+  '/assets/photos/engagements/IMG_0517.jpg',
+  '/assets/photos/engagements/IMG_0644.jpg',
+  '/assets/photos/engagements/IMG_0861.jpg',
+  '/assets/photos/engagements/IMG_6684.jpg',
+  '/assets/photos/engagements/IMG_6787.jpg',
+  '/assets/photos/engagements/IMG_6926-3.jpg',
+  '/assets/photos/engagements/IMG_7141.jpg',
+  '/assets/photos/engagements/IMG_7150.jpg',
+  '/assets/photos/engagements/IMG_7351-2.jpg',
+  '/assets/photos/engagements/IMG_9568.jpg',
+  '/assets/photos/engagements/IMG_9994-2.jpg',
+  '/assets/photos/family/IMG_7850-2.jpg',
+  '/assets/photos/family/IMG_8076.jpg',
+  '/assets/photos/family/IMG_8266.jpg',
+  '/assets/photos/family/IMG_8361-3.jpg',
+  '/assets/photos/family/IMG_8638.jpg',
+  '/assets/photos/family/IMG_8807.jpg',
+  '/assets/photos/family/IMG_8861.jpg',
+  '/assets/photos/family/IMG_8996.jpg',
+  '/assets/photos/family/IMG_9244.jpg',
+  '/assets/photos/portraits/DSCF1750.jpg',
+  '/assets/photos/portraits/DSCF3673.jpg',
+  '/assets/photos/portraits/DSCF3731.jpg',
+  '/assets/photos/portraits/DSCF3824.jpg',
+];
+
+// One frame of the strip; crossfades whenever its photo changes.
+function FilmFrame({ src, href, onClick, onHover }) {
+  const [layers, setLayers] = React.useState([{ src, id: 0 }]);
+  React.useEffect(() => {
+    setLayers((ls) => (ls[ls.length - 1].src === src ? ls : [ls[ls.length - 1], { src, id: ls[ls.length - 1].id + 1 }]));
+  }, [src]);
+  React.useEffect(() => {
+    if (layers.length < 2) return undefined;
+    const t = setTimeout(() => setLayers((ls) => ls.slice(-1)), 1300);
+    return () => clearTimeout(t);
+  }, [layers]);
+  return (
+    <a className="dk-frame" href={href} onClick={onClick} onMouseEnter={onHover} aria-label="Open the portfolio">
+      {layers.map((l, i) => (
+        <img key={l.id} src={l.src} alt="" loading="lazy" className={layers.length > 1 && i === layers.length - 1 ? 'dk-in' : undefined} />
+      ))}
+    </a>
+  );
+}
+
 function HomeScreen({ onNav }) {
   const { isMobile, isTablet } = window.useViewport();
   const pad = isMobile ? '56px 22px' : isTablet ? '72px 40px' : '84px 48px';
@@ -22,6 +111,54 @@ function HomeScreen({ onNav }) {
     return () => clearInterval(id);
   }, []);
 
+  // Start the slow push-in after the first paint.
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => { const t = setTimeout(() => setReady(true), 60); return () => clearTimeout(t); }, []);
+  const go = (s) => (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return; // allow open-in-new-tab
+    e.preventDefault();
+    onNav(s);
+  };
+
+  // Film strip photos. With a mouse, hovering a frame swaps its photo; on touch screens
+  // one random frame changes every 3.5s. Never shows the same photo twice at once.
+  const [slots, setSlots] = React.useState(STRIP);
+  const slotsRef = React.useRef(STRIP);
+  const busyRef = React.useRef({});
+  const swapSlot = React.useCallback((i) => {
+    if (busyRef.current[i]) return;
+    busyRef.current[i] = true;
+    const cur = slotsRef.current;
+    const unused = POOL.filter((x) => cur.indexOf(x) === -1);
+    const next = unused[Math.floor(Math.random() * unused.length)];
+    const release = () => setTimeout(() => { busyRef.current[i] = false; }, 900);
+    const img = new Image();
+    img.onload = () => {
+      const n = slotsRef.current.slice();
+      n[i] = next;
+      slotsRef.current = n;
+      setSlots(n);
+      release();
+    };
+    img.onerror = release;
+    img.src = next;
+  }, []);
+  const canHover = React.useMemo(() => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches), []);
+  React.useEffect(() => {
+    if (canHover) return undefined;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let last = -1;
+    const id = setInterval(() => {
+      const count = slotsRef.current.length;
+      let i = Math.floor(Math.random() * count);
+      if (i === last) i = (i + 1 + Math.floor(Math.random() * (count - 1))) % count;
+      last = i;
+      swapSlot(i);
+    }, 3500);
+    return () => clearInterval(id);
+  }, [canHover, swapSlot]);
+  const href = (s) => window.LC_pathForScreen(s);
+
   // Featured grid: 3-up on desktop (first card tall), 2-up on tablet, stacked on mobile.
   const featCols = isMobile ? '1fr' : isTablet ? '1fr 1fr' : '1.3fr 1fr 1fr';
   const heroCard = !isMobile && !isTablet; // only desktop uses the tall span-2 hero card
@@ -29,46 +166,24 @@ function HomeScreen({ onNav }) {
 
   return (
     <div>
-      {/* Hero */}
-      <section style={{
-        position: 'relative', height: isMobile ? 'clamp(380px, 52vh, 440px)' : 'clamp(620px, 86vh, 900px)', overflow: 'hidden',
-        background: 'var(--lc-ink)', color: 'var(--lc-paper-text)',
-      }}>
-        {/* Cross-fading slideshow layers */}
+      {/* Hero: dark, cinematic */}
+      <section className="dk-hero" aria-label="Laux Creatives">
         {HERO_SLIDES.map((src, i) => (
-          <div key={src} aria-hidden="true" style={{
-            position: 'absolute', inset: 0,
-            backgroundImage: `url(${src})`,
-            backgroundSize: 'cover', backgroundPosition: 'center 42%',
-            opacity: i === heroIdx ? 1 : 0,
-            transition: 'opacity 1.6s ease-in-out', willChange: 'opacity',
-          }}></div>
+          <div key={src} aria-hidden="true" className={'dk-slide' + (ready ? (i === heroIdx ? ' on' : '') : (i === 0 ? ' first' : ''))}>
+            <img src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+          </div>
         ))}
-        {/* Gradient wash over the photos */}
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'linear-gradient(180deg,rgba(40,35,24,0.5) 0%,rgba(40,35,24,0.18) 42%,rgba(40,35,24,0.68) 100%)' }}></div>
-        <div className="lc-grain"></div>
-        <div style={{ position: 'absolute', inset: isMobile ? '12px' : '22px', border: '1px solid var(--lc-line-on-photo)', pointerEvents: 'none' }}></div>
-        <div style={{
-          position: 'absolute', left: isMobile ? '20px' : '46px', right: isMobile ? '20px' : '46px', top: isMobile ? '22px' : '34px',
-          display: 'flex', justifyContent: 'space-between',
-          fontFamily: 'var(--font-label)', fontSize: isMobile ? '9.5px' : '11px', letterSpacing: isMobile ? '0.2em' : '0.32em', textTransform: 'uppercase', color: 'rgba(242,234,212,0.92)',
-        }}>
-          <span>Chicago &amp; Beyond</span><span>Est. 2024</span>
-        </div>
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: isMobile ? 'flex-end' : 'center', textAlign: 'center', padding: isMobile ? '0 24px 74px' : '0 40px' }}>
-          <img src="/assets/logos/mark-circle-paper.png" alt="Laux Creatives" style={{ height: isMobile ? '46px' : '84px', width: 'auto', marginBottom: isMobile ? '10px' : '20px', filter: 'drop-shadow(0 2px 14px rgba(30,26,16,0.45))', transform: isMobile ? 'translateY(-83px)' : 'translate(0px, -130px)' }} />
-          <img src="/assets/logos/wordmark-paper.png" alt="Laux Creatives" style={{ width: isMobile ? 'min(58vw, 230px)' : '450px', height: 'auto', display: 'block', filter: 'drop-shadow(0 2px 20px rgba(30,26,16,0.42))', transform: isMobile ? 'none' : 'translate(0px, 51px)' }} />
-          <div style={{ marginTop: isMobile ? '14px' : '20px', fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: isMobile ? '14px' : '23px', color: 'rgba(242,234,212,0.95)', textShadow: '0 1px 10px rgba(30,26,16,0.5)', transform: isMobile ? 'none' : 'translate(0px, 42px)' }}>
-            Serving people well through photography &amp; design
-          </div>
-          <div style={{ marginTop: isMobile ? '26px' : '34px', display: 'flex', gap: '14px', flexWrap: 'wrap', justifyContent: 'center', transform: isMobile ? 'none' : 'translateY(22px)' }}>
-            <Button variant="onDark" onClick={() => onNav('Portfolio')}>View the Work</Button>
-            <Button variant="onDark" onClick={() => onNav('Contact')}>Inquire</Button>
+        <div className="dk-grade"></div>
+        <div className="dk-grain"></div>
+        <div className="dk-title">
+          <h1 className="dk-h1 dk-rise">Photography <span className="dk-nb"><span className="dk-amp">&amp;</span> Film</span></h1>
+          <p className="dk-tag dk-rise dk-r2">Serving people well &mdash; warm, candid, and unhurried.</p>
+          <div className="dk-btns dk-rise dk-r3">
+            <a className="dk-btn" href={href('Portfolio')} onClick={go('Portfolio')}>View the Work</a>
+            <a className="dk-btn dk-pill" href={href('Contact')} onClick={go('Contact')}>Inquire</a>
           </div>
         </div>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: isMobile ? '20px' : '40px', textAlign: 'center', padding: '0 20px', fontFamily: 'var(--font-label)', fontSize: isMobile ? '9.5px' : '11px', letterSpacing: isMobile ? '0.2em' : '0.34em', textTransform: 'uppercase', color: 'rgba(242,234,212,0.85)' }}>
-          Photography · Design · Storytelling
-        </div>
+        <div className="dk-foot" aria-hidden="true"><span>Chicago &amp; Beyond</span><span>Est. 2024</span></div>
       </section>
 
       {/* Intro */}
@@ -84,35 +199,34 @@ function HomeScreen({ onNav }) {
         </div>
       </section>
 
-      {/* Featured work */}
-      <section style={{ background: 'var(--surface-page-alt)', padding: pad }}>
-        <div style={{ maxWidth: '1180px', margin: '0 auto' }}>
-          <SectionHeader number="01" title="Featured Work" meta="Weddings · Engagements · Family" style={{ marginBottom: '36px', ...(isMobile ? { flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'flex-start', gap: '10px' } : {}) }} />
-          <div style={{ display: 'grid', gridTemplateColumns: featCols, gap: '18px' }}>
-            {heroCard ? (
-              <div style={{ gridRow: 'span 2', display: 'flex' }}>
-                <PhotoCard src="/assets/photos/weddings/IMG_9828.jpg" caption="Weddings" fig="Fig. 01" height={520} fill style={{ flex: '1 1 auto' }} />
-              </div>
-            ) : (
-              <PhotoCard src="/assets/photos/weddings/IMG_9828.jpg" caption="Weddings" fig="Fig. 01" height={isMobile ? 320 : 300} />
-            )}
-            <PhotoCard src="/assets/photos/engagements/IMG_0374.jpg" caption="Engagements" height={smallH} />
-            <PhotoCard src="/assets/photos/portraits/DSCF3673.jpg" caption="Portraits" height={smallH} />
-            <PhotoCard src="/assets/photos/engagements/IMG_6684.jpg" caption="Engagements" height={smallH} />
-            <PhotoCard src="/assets/photos/family/IMG_9244.jpg" caption="Family" height={smallH} />
+      {/* Featured work: film strip */}
+      <section className="dk-feature" aria-label="Featured work">
+        <div style={{ textAlign: 'center', padding: '0 22px' }}>
+          <Eyebrow tone="accent" style={{ marginBottom: '14px' }}>Featured Work</Eyebrow>
+          <p className="dk-cap dk-cap-ink">Story-driven photography</p>
+        </div>
+        <div className="dk-strip">
+          <div className="dk-holes">{HOLES.map((i) => <span key={i}></span>)}</div>
+          <div className="dk-edge dk-ltr"><div className="dk-track">{EDGE.map((m, i) => <span key={i}>{m}</span>)}</div></div>
+          <div className="dk-frames">
+            {slots.map((src, i) => (
+              <FilmFrame key={i} src={src} href={href('Portfolio')} onClick={go('Portfolio')} onHover={canHover ? () => swapSlot(i) : undefined} />
+            ))}
           </div>
-          <div style={{ textAlign: 'center', marginTop: '40px' }}>
-            <Button variant="secondary" onClick={() => onNav('Portfolio')}>See the full gallery</Button>
-          </div>
+          <div className="dk-edge dk-rtl"><div className="dk-track">{EDGE.map((m, i) => <span key={i}>{m}</span>)}</div></div>
+          <div className="dk-holes">{HOLES.map((i) => <span key={i}></span>)}</div>
+        </div>
+        <div style={{ textAlign: 'center', marginTop: '48px' }}>
+          <Button variant="secondary" onClick={() => onNav('Portfolio')}>See the full gallery</Button>
         </div>
       </section>
 
       {/* About teaser */}
       <section style={{ background: 'var(--surface-page)', padding: pad }}>
-        <div style={{ maxWidth: '1180px', margin: '0 auto', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '0.85fr 1fr', gap: isMobile ? '32px' : '56px', alignItems: 'center' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', alignItems: 'start' }}>
-            <PhotoCard src="/assets/photos/evan.jpg" tone="bw" caption="Evan" fig="Fig. 01" height={isMobile ? 240 : 300} />
-            <PhotoCard src="/assets/photos/alexis.jpg" tone="bw" caption="Alexis" fig="Fig. 02" height={isMobile ? 240 : 300} />
+        <div style={{ maxWidth: '1180px', margin: '0 auto', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.1fr 1fr', gap: isMobile ? '32px' : '56px', alignItems: 'center' }}>
+          <div className="lc-square" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', alignItems: 'start' }}>
+            <PhotoCard src="/assets/photos/evan.jpg" tone="bw" caption="Evan" fig="Fig. 01" height="auto" />
+            <PhotoCard src="/assets/photos/alexis.jpg" tone="bw" caption="Alexis" fig="Fig. 02" height="auto" />
           </div>
           <div>
             <Eyebrow tone="accent" style={{ marginBottom: '20px' }}>Our Story</Eyebrow>
