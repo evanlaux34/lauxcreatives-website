@@ -100,6 +100,69 @@ function FilmFrame({ src, href, onClick, onHover }) {
   );
 }
 
+// Client reviews, word for word from The Knot. The first one shows first.
+// `quote` (optional) is a shorter excerpt shown by default; `text` is the full review.
+const REVIEWS = [
+  { name: 'George L.', text: 'Evan understood my vision for how I wanted my wedding photos to feel and he executed it beautifully. Super chill and easy-going, and willing to be creative in the unexpected moments!' },
+  { name: 'Alexsa S.', quote: 'He has a great eye for detail and clearly knows what he\u2019s doing, but he also listens well and makes sure you feel confident throughout. \u2026 I had a specific style I was looking for and he got it exactly right!', text: 'Working with Evan was such a great experience from start to finish. He\u2019s incredibly professional but also super easygoing, which makes the whole process feel comfortable and natural. He has a great eye for detail and clearly knows what he\u2019s doing, but he also listens well and makes sure you feel confident throughout. Communication was smooth, everything felt well-organized, and he created a really relaxed environment. You can tell he genuinely cares about his work and the people he\u2019s working with. I\u2019d absolutely recommend him to anyone looking for a talented photographer. I had a specific style I was looking for and he got it exactly right!' },
+  { name: 'Lizeth Z.', quote: 'Both Evan and Alexis were punctual, professional, easygoing, and adaptable, which made working with them such a pleasure. \u2026 We\'re grateful to have these memories to look back on for years to come and would absolutely work with Laux Creatives again!', text: 'We had the pleasure of working with Evan for our engagement photos, elopement, and wedding day photography and videography. Throughout the entire experience, communication was great. He was receptive to feedback, listened to our wish list, and was incredibly accommodating. Both Evan and Alexis were punctual, professional, easygoing, and adaptable, which made working with them such a pleasure. They made us feel comfortable in front of the camera and offered guidance with posing along the way. We loved having so many special moments captured throughout our wedding journey. Our wedding video captured the emotions of the day beautifully, and the interviews were such a fun surprise that made it even more personal. We truly appreciated their time, effort, and flexibility throughout the entire process. We\'re grateful to have these memories to look back on for years to come and would absolutely work with Laux Creatives again!' },
+  { name: 'Cora L.', text: 'I had a really great experience with Evan. He is really accommodating and makes you feel so confident/ comfortable. His work speaks for itself and I don\u2019t think there are a lot of wedding photographers out there that can offer this style and quality of photo. A great energy and person to have on your wedding day!' },
+];
+
+// Dark "Kind Words" band: one review at a time, crossfading every 9s (paused on hover/focus).
+function Reviews() {
+  const { isMobile } = window.useViewport();
+  const n = REVIEWS.length;
+  const [idx, setIdx] = React.useState(0);
+  const [paused, setPaused] = React.useState(false);
+  const [open, setOpen] = React.useState(false); // full review expanded
+  React.useEffect(() => {
+    if (paused || open) return undefined;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setTimeout(() => setIdx((i) => (i + 1) % n), 9000);
+    return () => clearTimeout(t);
+  }, [idx, paused, open, n]);
+  const step = (d) => { setOpen(false); setIdx((i) => (i + d + n) % n); };
+  const quoteSize = isMobile ? '20px' : '27px';
+  const fullSize = isMobile ? '17px' : '20px';
+  const pad2 = (x) => (x < 10 ? '0' + x : '' + x);
+
+  return (
+    <section className="rv" aria-label="Client reviews"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <div className="rv-in">
+        <Eyebrow tone="accent" style={{ marginBottom: '14px' }}>Kind Words</Eyebrow>
+        <div className="rv-stars" role="img" aria-label="Rated 5 out of 5">{'\u2605\u2605\u2605\u2605\u2605'}</div>
+        <div className="rv-mark" aria-hidden="true">{'\u201C'}</div>
+        <div className="rv-stage">
+          {REVIEWS.map((r, i) => (
+            <figure key={r.name} className={'rv-card' + (i === idx ? ' on' : '')} aria-hidden={i !== idx}>
+              {(() => {
+                const full = !r.quote || (open && i === idx);
+                return <blockquote style={{ fontSize: full && r.quote ? fullSize : quoteSize }}>{full ? r.text : r.quote}</blockquote>;
+              })()}
+              <figcaption>
+                <span className="rv-name">{r.name}</span>
+                {r.quote && (
+                  <button type="button" className="rv-toggle" tabIndex={i === idx ? 0 : -1} onClick={() => setOpen((o) => !o)}>
+                    {open && i === idx ? 'Show less' : 'Read the full review'}
+                  </button>
+                )}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="rv-nav">
+          <button type="button" className="rv-arrow" aria-label="Previous review" onClick={() => step(-1)}>{'\u2190'}</button>
+          <span className="rv-count">{pad2(idx + 1)} / {pad2(n)}</span>
+          <button type="button" className="rv-arrow" aria-label="Next review" onClick={() => step(1)}>{'\u2192'}</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function HomeScreen({ onNav }) {
   const { isMobile, isTablet } = window.useViewport();
   const pad = isMobile ? '56px 22px' : isTablet ? '72px 40px' : '84px 48px';
@@ -220,6 +283,9 @@ function HomeScreen({ onNav }) {
           <Button variant="secondary" onClick={() => onNav('Portfolio')}>See the full gallery</Button>
         </div>
       </section>
+
+      {/* Reviews */}
+      <Reviews />
 
       {/* About teaser */}
       <section style={{ background: 'var(--surface-page)', padding: pad }}>
