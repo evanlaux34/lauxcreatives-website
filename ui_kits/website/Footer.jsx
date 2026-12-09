@@ -43,17 +43,22 @@ function Footer({ onNav }) {
             fontFamily: 'var(--font-editorial)', fontStyle: 'italic', fontSize: '17px',
             color: 'rgba(242,234,212,0.8)', marginTop: '14px', maxWidth: '320px', lineHeight: 1.5,
           }}>Serving people well through photography &amp; design.</p>
+          <p style={{
+            fontFamily: 'var(--font-editorial)', fontSize: '16px',
+            color: 'rgba(242,234,212,0.66)', marginTop: '12px', maxWidth: '340px', lineHeight: 1.55,
+          }}>Laux Creatives is a photography and video studio for weddings and families, based in Warrenville, Illinois, serving Chicago and Chicagoland.</p>
+          <a href={pathFor('Contact')} onClick={linkClick('Contact')} className="lc-foot-btn">Tell us about your day</a>
         </div>
         <div>
           <div style={{ fontFamily: 'var(--font-label)', fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: 'var(--lc-accent)', marginBottom: '16px' }}>Explore</div>
-          {['Home', 'Portfolio', 'About', 'Investment', 'Contact'].map((it) => (
-            <a key={it} href={pathFor(it)} onClick={linkClick(it)} style={{ display: 'block', fontFamily: 'var(--font-editorial)', fontSize: '17px', color: 'rgba(242,234,212,0.85)', cursor: 'pointer', marginBottom: '8px' }}>{it}</a>
+          {[['Home', 'Home'], ['Portfolio', 'Portfolio'], ['About', 'About'], ['Investment', 'Investment'], ['Contact', 'Inquire']].map(([it, label]) => (
+            <a key={it} href={pathFor(it)} onClick={linkClick(it)} style={{ display: 'block', fontFamily: 'var(--font-editorial)', fontSize: '17px', color: 'rgba(242,234,212,0.85)', cursor: 'pointer', marginBottom: '8px' }}>{label}</a>
           ))}
         </div>
         <div>
           <div style={{ fontFamily: 'var(--font-label)', fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: 'var(--lc-accent)', marginBottom: '16px' }}>Studio</div>
           <div style={{ fontFamily: 'var(--font-editorial)', fontSize: '17px', color: 'rgba(242,234,212,0.85)', lineHeight: 1.7 }}>
-            Chicago &amp; Beyond
+            Warrenville, Illinois<br />Chicago &amp; Beyond
           </div>
           <div style={{ fontFamily: 'var(--font-label)', fontSize: '10px', letterSpacing: '0.28em', textTransform: 'uppercase', color: 'var(--lc-accent)', margin: '22px 0 16px' }}>Find Us On</div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>

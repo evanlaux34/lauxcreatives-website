@@ -1,5 +1,6 @@
 /* global React */
 const { Eyebrow, Button, PhotoCard, SectionHeader, Caption, Logo } = window.LauxCreativesDesignSystem_2042c0;
+const { SecHead, WhatWeOffer, FAQ, CTA, Reviews, TextLink } = window.LC;
 
 // Hero slideshow images (cross-fade + loop). First one is the initial/prerendered frame.
 const HERO_SLIDES = [
@@ -100,68 +101,12 @@ function FilmFrame({ src, href, onClick, onHover }) {
   );
 }
 
-// Client reviews, word for word from The Knot. The first one shows first.
-// `quote` (optional) is a shorter excerpt shown by default; `text` is the full review.
-const REVIEWS = [
-  { name: 'George L.', text: 'Evan understood my vision for how I wanted my wedding photos to feel and he executed it beautifully. Super chill and easy-going, and willing to be creative in the unexpected moments!' },
-  { name: 'Alexsa S.', quote: 'He has a great eye for detail and clearly knows what he\u2019s doing, but he also listens well and makes sure you feel confident throughout. \u2026 I had a specific style I was looking for and he got it exactly right!', text: 'Working with Evan was such a great experience from start to finish. He\u2019s incredibly professional but also super easygoing, which makes the whole process feel comfortable and natural. He has a great eye for detail and clearly knows what he\u2019s doing, but he also listens well and makes sure you feel confident throughout. Communication was smooth, everything felt well-organized, and he created a really relaxed environment. You can tell he genuinely cares about his work and the people he\u2019s working with. I\u2019d absolutely recommend him to anyone looking for a talented photographer. I had a specific style I was looking for and he got it exactly right!' },
-  { name: 'Lizeth Z.', quote: 'Both Evan and Alexis were punctual, professional, easygoing, and adaptable, which made working with them such a pleasure. \u2026 We\'re grateful to have these memories to look back on for years to come and would absolutely work with Laux Creatives again!', text: 'We had the pleasure of working with Evan for our engagement photos, elopement, and wedding day photography and videography. Throughout the entire experience, communication was great. He was receptive to feedback, listened to our wish list, and was incredibly accommodating. Both Evan and Alexis were punctual, professional, easygoing, and adaptable, which made working with them such a pleasure. They made us feel comfortable in front of the camera and offered guidance with posing along the way. We loved having so many special moments captured throughout our wedding journey. Our wedding video captured the emotions of the day beautifully, and the interviews were such a fun surprise that made it even more personal. We truly appreciated their time, effort, and flexibility throughout the entire process. We\'re grateful to have these memories to look back on for years to come and would absolutely work with Laux Creatives again!' },
-  { name: 'Cora L.', text: 'I had a really great experience with Evan. He is really accommodating and makes you feel so confident/ comfortable. His work speaks for itself and I don\u2019t think there are a lot of wedding photographers out there that can offer this style and quality of photo. A great energy and person to have on your wedding day!' },
+const HOME_FAQ = [
+  ['How much does a wedding photographer cost near Chicago?', 'Laux Creatives wedding photography packages start at $2,250 for 4\u20135 hours of coverage. Packages with more hours, a second photographer, or video range from $3,000 to $5,750. See every package on our Investment page.'],
+  ['Where are you based, and where do you photograph?', 'We\u2019re based in Warrenville, Illinois, west of Chicago. We photograph weddings and families near Chicago and across Chicagoland, and travel is always welcome.'],
+  ['How long does it take to get our wedding photos?', 'You\u2019ll get teasers the day after your wedding and your full online gallery within 6 weeks.'],
+  ['Do you offer wedding videography?', 'Yes. A photo and video package starts at $5,750, and video-only coverage starts at $3,000.'],
 ];
-
-// Dark "Kind Words" band: one review at a time, crossfading every 9s (paused on hover/focus).
-function Reviews() {
-  const { isMobile } = window.useViewport();
-  const n = REVIEWS.length;
-  const [idx, setIdx] = React.useState(0);
-  const [paused, setPaused] = React.useState(false);
-  const [open, setOpen] = React.useState(false); // full review expanded
-  React.useEffect(() => {
-    if (paused || open) return undefined;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setTimeout(() => setIdx((i) => (i + 1) % n), 9000);
-    return () => clearTimeout(t);
-  }, [idx, paused, open, n]);
-  const step = (d) => { setOpen(false); setIdx((i) => (i + d + n) % n); };
-  const quoteSize = isMobile ? '20px' : '27px';
-  const fullSize = isMobile ? '17px' : '20px';
-  const pad2 = (x) => (x < 10 ? '0' + x : '' + x);
-
-  return (
-    <section className="rv" aria-label="Client reviews"
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="rv-in">
-        <Eyebrow tone="accent" style={{ marginBottom: '14px' }}>Kind Words</Eyebrow>
-        <div className="rv-stars" role="img" aria-label="Rated 5 out of 5">{'\u2605\u2605\u2605\u2605\u2605'}</div>
-        <div className="rv-mark" aria-hidden="true">{'\u201C'}</div>
-        <div className="rv-stage">
-          {REVIEWS.map((r, i) => (
-            <figure key={r.name} className={'rv-card' + (i === idx ? ' on' : '')} aria-hidden={i !== idx}>
-              {(() => {
-                const full = !r.quote || (open && i === idx);
-                return <blockquote style={{ fontSize: full && r.quote ? fullSize : quoteSize }}>{full ? r.text : r.quote}</blockquote>;
-              })()}
-              <figcaption>
-                <span className="rv-name">{r.name}</span>
-                {r.quote && (
-                  <button type="button" className="rv-toggle" tabIndex={i === idx ? 0 : -1} onClick={() => setOpen((o) => !o)}>
-                    {open && i === idx ? 'Show less' : 'Read the full review'}
-                  </button>
-                )}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <div className="rv-nav">
-          <button type="button" className="rv-arrow" aria-label="Previous review" onClick={() => step(-1)}>{'\u2190'}</button>
-          <span className="rv-count">{pad2(idx + 1)} / {pad2(n)}</span>
-          <button type="button" className="rv-arrow" aria-label="Next review" onClick={() => step(1)}>{'\u2192'}</button>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 function HomeScreen({ onNav }) {
   const { isMobile, isTablet } = window.useViewport();
@@ -177,11 +122,7 @@ function HomeScreen({ onNav }) {
   // Start the slow push-in after the first paint.
   const [ready, setReady] = React.useState(false);
   React.useEffect(() => { const t = setTimeout(() => setReady(true), 60); return () => clearTimeout(t); }, []);
-  const go = (s) => (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return; // allow open-in-new-tab
-    e.preventDefault();
-    onNav(s);
-  };
+  const go = (s) => (e) => { e.preventDefault(); onNav(s); };
 
   // Film strip photos. With a mouse, hovering a frame swaps its photo; on touch screens
   // one random frame changes every 3.5s. Never shows the same photo twice at once.
@@ -239,8 +180,9 @@ function HomeScreen({ onNav }) {
         <div className="dk-grade"></div>
         <div className="dk-grain"></div>
         <div className="dk-title">
-          <h1 className="dk-h1 dk-rise">Photography <span className="dk-nb"><span className="dk-amp">&amp;</span> Film</span></h1>
-          <p className="dk-tag dk-rise dk-r2">Serving people well &mdash; warm, candid, and unhurried.</p>
+          <h1 className="dk-h1 dk-rise">Photography <span className="dk-nb"><span className="dk-amp">&amp;</span> Video</span></h1>
+          <p className="dk-tag dk-rise dk-r2">Serving people well: warm, candid, and unhurried.</p>
+          <p className="dk-sub dk-rise dk-r2">Documentary-style photos and video of weddings and families, based in Warrenville and working near Chicago, across Chicagoland, and beyond.</p>
           <div className="dk-btns dk-rise dk-r3">
             <a className="dk-btn" href={href('Portfolio')} onClick={go('Portfolio')}>View the Work</a>
             <a className="dk-btn dk-pill" href={href('Contact')} onClick={go('Contact')}>Inquire</a>
@@ -249,24 +191,25 @@ function HomeScreen({ onNav }) {
         <div className="dk-foot" aria-hidden="true"><span>Chicago &amp; Beyond</span><span>Est. 2024</span></div>
       </section>
 
-      {/* Intro */}
-      <section style={{ background: 'var(--surface-page)', padding: pad }}>
-        <div style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'center' }}>
+      {/* Our Hope */}
+      <section className="lc-sec lc-alt">
+        <div className="lc-narrow lc-center">
           <Eyebrow tone="accent" style={{ marginBottom: '20px' }}>Our Hope</Eyebrow>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '30px' : isTablet ? '40px' : '46px', lineHeight: 1.06, color: 'var(--lc-ink)' }}>
-            We're drawn to the moments that make your story worth telling.
-          </div>
-          <p style={{ fontFamily: 'var(--font-editorial)', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.62, color: 'var(--lc-ink-soft)', marginTop: '24px', maxWidth: '600px', marginLeft: 'auto', marginRight: 'auto', textAlign: 'center', textWrap: 'balance' }}>
-            We're not here to check boxes. We're here to show up, earn your trust, and create something that <em style={{ fontStyle: 'italic', color: 'var(--lc-ink)' }}>actually feels like you.</em>
+          <h2 className="lc-h2 lc-big">We're drawn to the moments that make your story worth telling.</h2>
+          <p className="lc-p">
+            We're not here to check boxes. We're here to show up, earn your trust, and create something that <em style={{ fontStyle: 'italic', color: 'var(--lc-ink)' }}>actually feels like you.</em> That means real laughter and a day that feels unhurried, even when the schedule is full.
           </p>
         </div>
       </section>
+
+      {/* Reviews */}
+      <Reviews title="What couples say about working with us" />
 
       {/* Featured work: film strip */}
       <section className="dk-feature" aria-label="Featured work">
         <div style={{ textAlign: 'center', padding: '0 22px' }}>
           <Eyebrow tone="accent" style={{ marginBottom: '14px' }}>Featured Work</Eyebrow>
-          <p className="dk-cap dk-cap-ink">Story-driven photography</p>
+          <h2 className="lc-h2 dk-feature-h">Story-driven photography from real Chicago-area weddings</h2>
         </div>
         <div className="dk-strip">
           <div className="dk-holes">{HOLES.map((i) => <span key={i}></span>)}</div>
@@ -284,29 +227,39 @@ function HomeScreen({ onNav }) {
         </div>
       </section>
 
-      {/* Reviews */}
-      <Reviews />
+      {/* What we offer */}
+      <WhatWeOffer onNav={onNav} />
 
       {/* About teaser */}
-      <section style={{ background: 'var(--surface-page)', padding: pad }}>
+      <section style={{ background: 'var(--surface-page-alt)', padding: pad }}>
         <div style={{ maxWidth: '1180px', margin: '0 auto', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.1fr 1fr', gap: isMobile ? '32px' : '56px', alignItems: 'center' }}>
           <div className="lc-square" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', alignItems: 'start' }}>
-            <PhotoCard src="/assets/photos/evan.jpg" tone="bw" caption="Evan" fig="Fig. 01" height="auto" />
-            <PhotoCard src="/assets/photos/alexis.jpg" tone="bw" caption="Alexis" fig="Fig. 02" height="auto" />
+            <PhotoCard src="/assets/photos/evan.jpg" alt="Evan Laux, wedding photographer at Laux Creatives in Warrenville, Illinois" tone="bw" caption="Evan" fig="Fig. 01" height="auto" />
+            <PhotoCard src="/assets/photos/alexis.jpg" alt="Alexis Laux, photographer at Laux Creatives in Warrenville, Illinois" tone="bw" caption="Alexis" fig="Fig. 02" height="auto" />
           </div>
           <div>
             <Eyebrow tone="accent" style={{ marginBottom: '20px' }}>Our Story</Eyebrow>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '34px' : isTablet ? '44px' : '52px', lineHeight: 1.0, color: 'var(--lc-ink)' }}>Storytellers<br />at heart.</div>
+            <h2 className="lc-h2 lc-big">Meet the Team</h2>
+            <div className="lc-sig">Storytellers at heart.</div>
             <p style={{ fontFamily: 'var(--font-editorial)', fontSize: isMobile ? '17px' : '19px', lineHeight: 1.62, color: 'var(--lc-ink-soft)', marginTop: '24px', maxWidth: '480px', textWrap: 'pretty' }}>
-              Laux Creatives was founded by Evan &amp; Alexis Laux with one simple hope — to serve people well through photography and design.
+              Laux Creatives was founded in 2024 by Evan and Alexis Laux with one simple hope: to serve people well through photography and design.
             </p>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? '30px' : '38px', color: 'var(--lc-accent)', marginTop: '20px' }}>Evan &amp; Alexis</div>
-            <div style={{ marginTop: '20px' }}>
-              <Button variant="ghost" onClick={() => onNav('About')}>More about us →</Button>
+            <div style={{ marginTop: '24px' }}>
+              <TextLink screen="About" onNav={onNav}>More about us &rarr;</TextLink>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Questions */}
+      <section className="lc-sec">
+        <div className="lc-narrow">
+          <SecHead center eyebrow="Questions" title="Common questions about our wedding photography" />
+          <FAQ center items={HOME_FAQ} />
+        </div>
+      </section>
+
+      <CTA onNav={onNav} title="Let's tell your story." text="Tell us a little about your day: the date, the place, and what matters most to you. We'll reply within 24 hours." />
     </div>
   );
 }

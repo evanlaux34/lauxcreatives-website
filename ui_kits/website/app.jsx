@@ -5,11 +5,11 @@ const { Nav, Footer, HomeScreen, PortfolioScreen, AboutScreen, InvestmentScreen,
 // page's own HTML file (with its own <title>/meta for SEO); clicking around the
 // site updates the URL via the History API so navigation stays instant.
 const ROUTES = [
-  { screen: 'Home', path: '/', title: 'Laux Creatives — Wedding & Portrait Photography | Chicago & Beyond' },
-  { screen: 'Portfolio', path: '/portfolio', title: 'Portfolio — Weddings, Engagements, Family & Portraits | Laux Creatives' },
-  { screen: 'About', path: '/about', title: 'About Evan & Alexis Laux | Laux Creatives' },
-  { screen: 'Investment', path: '/investment', title: 'Wedding Collections & Investment | Laux Creatives' },
-  { screen: 'Contact', path: '/contact', title: 'Contact | Laux Creatives Photography' },
+  { screen: 'Home', path: '/', title: 'Chicago Wedding Photographer | Laux Creatives' },
+  { screen: 'Portfolio', path: '/portfolio', title: 'Documentary Wedding Photos near Chicago | Laux Creatives' },
+  { screen: 'About', path: '/about', title: 'Your Chicagoland Wedding Photographers | Laux Creatives' },
+  { screen: 'Investment', path: '/investment', title: 'Chicago Wedding Photography Packages | Laux Creatives' },
+  { screen: 'Contact', path: '/contact', title: 'Inquire About Your Wedding Date | Laux Creatives' },
 ];
 const normPath = (p) => { const c = (p || '/').replace(/\/+$/, ''); return c === '' ? '/' : c; };
 const routeByPath = (p) => ROUTES.find((r) => r.path === normPath(p)) || ROUTES[0];
